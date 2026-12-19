@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQL Query Generator — English to SQL with AI</title>
+  <meta name="description" content="Convert plain English into accurate, safe SQL SELECT queries for MySQL, PostgreSQL, and SQLite with instant explanations, error correction, and live execution." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+  <!-- ======================== NAVIGATION BAR ======================== -->
+  <header class="navbar">
+    <div class="nav-inner container">
+      <a href="#home" class="brand" data-nav="home" aria-label="SQL Query Generator Home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+          </svg>
+        </span>
+        <span class="brand-text">Query<strong>Craft</strong></span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <button class="nav-link active" data-nav="home">Home</button>
+        <button class="nav-link" data-nav="generator">Generate SQL</button>
+        <button class="nav-link" data-nav="history">
+          History
+          <span class="nav-badge" id="historyBadge">0</span>
+        </button>
+        <button class="nav-link" data-nav="about">About</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" title="Toggle light/dark mode" aria-label="Toggle theme">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <button class="btn btn-primary btn-sm hide-mobile" data-nav="generator">Open Studio</button>
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- ======================== HOME VIEW ======================== -->
+    <section id="view-home" class="view active">
+      <div class="hero container">
+        <div class="hero-copy">
+          <div class="pill-tag">
+            <span class="pulse-dot"></span>
+            AI-Powered • MySQL, PostgreSQL &amp; SQLite
+          </div>
+          <h1 class="hero-title">
+            Turn Plain English into <span class="gradient-text">Accurate SQL</span> in Seconds
+          </h1>
+          <p class="hero-subtitle">
+            Describe your database question in everyday English, define or import your table schema,
+            and instantly get syntax-highlighted SQL queries — complete with plain-English explanations,
+            automatic error detection, and safe live execution.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-lg" data-nav="generator">
+              Generate SQL Now
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+            <button class="btn btn-secondary btn-lg" id="tryExampleBtn">Try a Sample Query</button>
+          </div>
+          <div class="hero-meta">
+            <span><strong>✓</strong> Read-only SQL injection protection</span>
+            <span><strong>✓</strong> Works out-of-the-box</span>
+            <span><strong>✓</strong> Beginner friendly</span>
+          </div>
+        </div>
+
+        <div class="hero-preview card">
+          <div class="preview-header">
+            <div class="window-dots">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="preview-title">Live Query Preview</span>
+            <span class="dialect-chip mysql">MySQL</span>
+          </div>
+          <div class="preview-prompt">
+            <span class="preview-label">YOUR ENGLISH PROMPT</span>
+            <p>“Find the top 5 customers by total spending along with their order count”</p>
+          </div>
+          <pre class="preview-code" id="heroPreviewCode"></pre>
+          <div class="preview-explain">
+            <strong>Explanation:</strong> Combines <code>customers</code> and <code>orders</code>, adds up each customer's spending, sorts highest first, and returns the top 5.
+          </div>
+        </div>
+      </div>
+
+      <section class="section container">
+        <div class="section-heading">
+          <h2>Everything You Need to Master SQL</h2>
+          <p>Built for students, analysts, and developers who want clean, accurate, safe queries.</p>
+        </div>
+        <div class="features-grid">
+          <article class="feature-card card">
+            <div class="feature-icon indigo">🗄️</div>
+            <h3>Multi-Database Support</h3>
+            <p>Generate tailored SQL syntax for <strong>MySQL</strong>, <strong>PostgreSQL</strong>, and <strong>SQLite</strong> with one click.</p>
+          </article>
+          <article class="feature-card card">
+            <div class="feature-icon emerald">🧩</div>
+            <h3>Visual Schema Builder</h3>
+            <p>Enter tables, columns, data types, PK/FK links, load built-in presets, or paste <code>CREATE TABLE</code> DDL.</p>
+          </article>
+          <article class="feature-card card">
+            <div class="feature-icon violet">✨</div>
+            <h3>AI + Complex Queries</h3>
+            <p>Handles <code>JOIN</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>ORDER BY</code>, aggregates, and subqueries effortlessly.</p>
+          </article>
+          <article class="feature-card card">
+            <div class="feature-icon amber">🔍</div>
+            <h3>Error Detection &amp; Auto-Fix</h3>
+            <p>Spots typos, missing <code>GROUP BY</code>, wrong dialect syntax, and unknown columns with one-click repair.</p>
+          </article>
+          <article class="feature-card card">
+            <div class="feature-icon sky">▶️</div>
+            <h3>Safe Live Execution</h3>
+            <p>Run read-only <code>SELECT</code> queries against MySQL or the built-in sandbox and inspect results in a sortable table.</p>
+          </article>
+          <article class="feature-card card">
+            <div class="feature-icon rose">📘</div>
+            <h3>Explanations &amp; History</h3>
+            <p>Learn from clause-by-clause plain-English explanations, save favorites in history, copy, or download <code>.sql</code> files.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section container">
+        <div class="steps-card card">
+          <div class="section-heading compact">
+            <h2>How It Works in 3 Simple Steps</h2>
+          </div>
+          <div class="steps-grid">
+            <div class="step-item">
+              <div class="step-num">1</div>
+              <h3>Choose DB &amp; Schema</h3>
+              <p>Pick MySQL, PostgreSQL, or SQLite and define your tables or choose a preset like E-Commerce or University.</p>
+            </div>
+            <div class="step-item">
+              <div class="step-num">2</div>
+              <h3>Describe in English</h3>
+              <p>Type your question naturally — or click a beginner sample prompt — and generate highlighted SQL instantly.</p>
+            </div>
+            <div class="step-item">
+              <div class="step-num">3</div>
+              <h3>Verify, Edit &amp; Execute</h3>
+              <p>Review the plain-English explanation, run Error Check &amp; Auto-Fix, execute safely, and export results or <code>.sql</code>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ======================== GENERATOR VIEW ======================== -->
+    <section id="view-generator" class="view">
+      <div class="container workbench-header">
+        <div>
+          <h1 class="page-title">SQL Query Studio</h1>
+          <p class="page-subtitle">Define your schema, write in plain English, generate, explain, fix, and execute safely.</p>
+        </div>
+        <div class="status-pills">
+          <span class="status-pill" id="dbStatusPill" title="Active execution database">
+            <span class="dot"></span> Connecting DB...
+          </span>
+          <span class="status-pill" id="llmStatusPill" title="Active SQL generation engine">
+            <span class="dot"></span> Checking Engine...
+          </span>
+        </div>
+      </div>
+
+      <div class="container workbench-grid">
+        <!-- LEFT PANEL: DIALECT & SCHEMA -->
+        <aside class="schema-panel card">
+          <div class="panel-section">
+            <label class="section-label">1. Target Database</label>
+            <div class="dialect-switcher" role="radiogroup" aria-label="Database dialect">
+              <button class="dialect-btn active" data-dialect="mysql">MySQL</button>
+              <button class="dialect-btn" data-dialect="postgresql">PostgreSQL</button>
+              <button class="dialect-btn" data-dialect="sqlite">SQLite</button>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="label-row">
+              <label class="section-label">2. Table Schema</label>
+              <select id="presetSelect" class="select-sm" aria-label="Schema preset">
+                <option value="ecommerce">E-Commerce</option>
+                <option value="university">University</option>
+                <option value="hr">HR &amp; Employees</option>
+              </select>
+            </div>
+
+            <div class="schema-actions">
+              <button class="btn btn-secondary btn-xs" id="addTableBtn">+ Add Table</button>
+              <button class="btn btn-ghost btn-xs" id="importDdlBtn">Import DDL</button>
+              <button class="btn btn-ghost btn-xs" id="exportDdlBtn">Export DDL</button>
+            </div>
+
+            <div class="schema-list" id="schemaList"></div>
+          </div>
+        </aside>
+
+        <!-- RIGHT PANEL: PROMPT, EDITOR, EXPLANATION, RESULTS -->
+        <div class="workspace-col">
+          <!-- PROMPT INPUT CARD -->
+          <div class="card prompt-card">
+            <div class="label-row">
+              <label for="promptInput" class="section-label">3. Describe What You Need (Plain English)</label>
+              <span class="char-count" id="charCount">0 / 1500</span>
+            </div>
+            <textarea
+              id="promptInput"
+              class="prompt-textarea"
+              rows="3"
+              maxlength="1500"
+              placeholder="Example: Show the top 5 customers by total spending along with their city and order count..."
+            ></textarea>
+
+            <div class="sample-chips-wrap">
+              <span class="sample-label">Sample Queries:</span>
+              <div class="sample-chips" id="sampleChips"></div>
+            </div>
+
+            <div class="prompt-footer">
+              <span class="shortcut-hint">Tip: Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to generate</span>
+              <div class="btn-group">
+                <button class="btn btn-ghost btn-sm" id="clearPromptBtn">Clear</button>
+                <button class="btn btn-primary" id="generateBtn">
+                  <span class="btn-spinner" hidden></span>
+                  <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                  <span class="btn-label">Generate SQL</span>
+                </button>
+              </div>
+            </div>
+            <div class="inline-alert error" id="promptError" hidden></div>
+          </div>
+
+          <!-- SQL CODE EDITOR CARD -->
+          <div class="card editor-card">
+            <div class="editor-header">
+              <div class="editor-title-group">
+                <span class="section-label no-margin">4. Generated SQL Editor</span>
+                <span class="dialect-chip mysql" id="editorDialectBadge">MySQL</span>
+                <span class="engine-chip" id="engineBadge" hidden></span>
+                <span class="edited-chip" id="editedBadge" hidden>Edited</span>
+              </div>
+              <div class="editor-toolbar">
+                <button class="btn btn-ghost btn-xs" id="formatBtn" title="Format SQL">Format</button>
+                <button class="btn btn-secondary btn-xs" id="validateBtn" title="Detect errors & suggest fixes">Check &amp; Fix</button>
+                <button class="btn btn-ghost btn-xs" id="copyBtn" title="Copy SQL query">
+                  <span id="copyBtnText">Copy</span>
+                </button>
+                <button class="btn btn-ghost btn-xs" id="downloadBtn" title="Download .sql file">Download</button>
+                <button class="btn btn-success btn-xs" id="runBtn" title="Execute read-only SELECT query">
+                  <span class="btn-spinner" hidden></span>
+                  <span class="btn-label">▶ Run Query</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="sql-editor-wrap">
+              <div class="line-numbers" id="lineNumbers" aria-hidden="true">1</div>
+              <div class="code-stage">
+                <pre class="sql-highlight" id="sqlHighlight" aria-hidden="true"></pre>
+                <textarea
+                  id="sqlEditor"
+                  class="sql-textarea"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                  placeholder="-- Your generated SQL query will appear here. You can also edit or write any safe SELECT query manually!"
+                ></textarea>
+              </div>
+            </div>
+
+            <!-- LOADING SHIMMER -->
+            <div class="generating-bar" id="generatingBar" hidden>
+              <div class="shimmer-line"></div>
+              <span>Generating accurate SQL query based on your schema...</span>
+            </div>
+
+            <!-- NOTE / WARNING BANNER -->
+            <div class="inline-alert info" id="engineNote" hidden></div>
+
+            <!-- VALIDATION & AUTO-FIX PANEL -->
+            <div class="validation-panel" id="validationPanel" hidden></div>
+          </div>
+
+          <!-- EXPLANATION & RESULTS TABS -->
+          <div class="output-grid">
+            <!-- EXPLANATION CARD -->
+            <div class="card explanation-card">
+              <div class="label-row">
+                <h2 class="card-title">Query Explanation</h2>
+                <div class="btn-group">
+                  <span class="complexity-badge" id="complexityBadge">—</span>
+                  <button class="btn btn-ghost btn-xs" id="reExplainBtn" title="Refresh explanation for edited SQL">Explain Current</button>
+                </div>
+              </div>
+              <div id="explanationBody" class="explanation-body">
+                <p class="muted">Generate or edit a SQL query to see a beginner-friendly, clause-by-clause plain-English explanation.</p>
+              </div>
+            </div>
+
+            <!-- RESULTS TABLE CARD -->
+            <div class="card results-card">
+              <div class="label-row wrap-gap">
+                <div class="results-meta">
+                  <h2 class="card-title">Query Results</h2>
+                  <span class="meta-chip" id="rowCountBadge" hidden></span>
+                  <span class="meta-chip" id="execTimeBadge" hidden></span>
+                </div>
+                <div class="btn-group" id="resultsActions" hidden>
+                  <input type="text" id="resultSearch" class="input-xs" placeholder="Filter rows..." aria-label="Filter query results" />
+                  <button class="btn btn-secondary btn-xs" id="exportCsvBtn">Export CSV</button>
+                </div>
+              </div>
+              <div id="resultsBody" class="results-body">
+                <div class="empty-state">
+                  <div class="empty-icon">📊</div>
+                  <p>Click <strong>Run Query</strong> to safely execute your <code>SELECT</code> statement and view results here.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== HISTORY VIEW ======================== -->
+    <section id="view-history" class="view">
+      <div class="container">
+        <div class="workbench-header">
+          <div>
+            <h1 class="page-title">Query History</h1>
+            <p class="page-subtitle">Review, search, star, reload, copy, or download your previously generated queries.</p>
+          </div>
+          <div class="btn-group">
+            <input type="text" id="historySearch" class="input-sm" placeholder="Search prompts or SQL..." />
+            <select id="historyDialectFilter" class="select-sm" aria-label="Filter by dialect">
+              <option value="">All Dialects</option>
+              <option value="mysql">MySQL</option>
+              <option value="postgresql">PostgreSQL</option>
+              <option value="sqlite">SQLite</option>
+            </select>
+            <button class="btn btn-danger-ghost btn-sm" id="clearHistoryBtn">Clear All</button>
+          </div>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </section>
+
+    <!-- ======================== ABOUT VIEW ======================== -->
+    <section id="view-about" class="view">
+      <div class="container about-wrap">
+        <div class="card about-hero">
+          <h1 class="page-title">About SQL Query Generator</h1>
+          <p class="page-subtitle">
+            QueryCraft is an end-to-end web application that bridges natural English and structured SQL,
+            helping students, beginners, and developers write, understand, verify, and test database queries safely.
+          </p>
+        </div>
+
+        <div class="about-grid">
+          <div class="card">
+            <h2 class="card-title">Technology Stack</h2>
+            <table class="info-table">
+              <thead><tr><th>Layer</th><th>Technology</th></tr></thead>
+              <tbody>
+                <tr><td>Frontend</td><td>HTML5, Modern CSS3 (Light/Dark), Vanilla JavaScript</td></tr>
+                <tr><td>Backend</td><td>Python Flask REST API</td></tr>
+                <tr><td>Database</td><td>MySQL 8.x (primary) with automatic SQLite sandbox fallback</td></tr>
+                <tr><td>AI Engine</td><td>LLM API (Gemini / OpenAI-compatible) + Smart Local SQL Engine</td></tr>
+                <tr><td>Code Editor</td><td>Custom zero-dependency SQL Syntax Highlighter</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Security &amp; Safety First</h2>
+            <ul class="check-list">
+              <li>Only single read-only <code>SELECT</code> / <code>WITH</code> statements are allowed for execution.</li>
+              <li>Destructive commands (<code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>DROP</code>, <code>ALTER</code>, <code>TRUNCATE</code>) are strictly blocked.</li>
+              <li>SQL injection patterns such as stacked queries, tautologies, and time-delay functions are rejected.</li>
+              <li>All internal history database queries use parameterized statements.</li>
+              <li>SQLite sandbox runs in read-only URI mode with configurable row limits.</li>
+              <li>API keys and DB passwords stay in <code>.env</code> — never hardcoded in source code.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Database Dialect Differences</h2>
+          <div class="table-scroll">
+            <table class="info-table">
+              <thead><tr><th>Feature</th><th>MySQL</th><th>PostgreSQL</th><th>SQLite</th></tr></thead>
+              <tbody>
+                <tr><td>Identifier Quotes</td><td><code>`column`</code></td><td><code>"column"</code></td><td><code>"column"</code></td></tr>
+                <tr><td>Null Fallback</td><td><code>IFNULL(a, b)</code></td><td><code>COALESCE(a, b)</code></td><td><code>COALESCE(a, b)</code></td></tr>
+                <tr><td>Case-Insensitive Match</td><td><code>LIKE</code></td><td><code>ILIKE</code></td><td><code>LIKE</code></td></tr>
+                <tr><td>Month Formatting</td><td><code>DATE_FORMAT(d, '%Y-%m')</code></td><td><code>TO_CHAR(d, 'YYYY-MM')</code></td><td><code>strftime('%Y-%m', d)</code></td></tr>
+                <tr><td>Current Timestamp</td><td><code>NOW()</code></td><td><code>NOW()</code></td><td><code>CURRENT_TIMESTAMP</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================== FOOTER ======================== -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><strong>QueryCraft</strong> — SQL Query Generator</span>
+      <span class="muted">Built with HTML, CSS, JavaScript, Python Flask, MySQL &amp; AI</span>
+    </div>
+  </footer>
+
+  <!-- ======================== DDL IMPORT MODAL ======================== -->
+  <div class="modal-backdrop" id="ddlModal" hidden>
+    <div class="modal card" role="dialog" aria-modal="true" aria-labelledby="ddlModalTitle">
+      <div class="modal-header">
+        <h3 id="ddlModalTitle">Import SQL Schema (DDL)</h3>
+        <button class="icon-btn" id="closeDdlModal" aria-label="Close modal">✕</button>
+      </div>
+      <p class="muted small">Paste one or more <code>CREATE TABLE ...;</code> statements below to load them directly into the schema builder.</p>
+      <textarea id="ddlInput" class="prompt-textarea mono" rows="8" placeholder="CREATE TABLE books (&#10;  id INT PRIMARY KEY,&#10;  title VARCHAR(120),&#10;  author_id INT,&#10;  price DECIMAL(10,2),&#10;  FOREIGN KEY (author_id) REFERENCES authors(id)&#10;);"></textarea>
+      <div class="inline-alert error" id="ddlError" hidden></div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="cancelDdlBtn">Cancel</button>
+        <button class="btn btn-primary" id="parseDdlBtn">Parse &amp; Load Schema</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== ADD TABLE MODAL ======================== -->
+  <div class="modal-backdrop" id="addTableModal" hidden>
+    <div class="modal card modal-sm" role="dialog" aria-modal="true" aria-labelledby="addTableTitle">
+      <div class="modal-header">
+        <h3 id="addTableTitle">Add New Table</h3>
+        <button class="icon-btn" id="closeAddTableModal" aria-label="Close modal">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="section-label" for="newTableName">Table Name</label>
+        <input type="text" id="newTableName" class="input-sm full-width" placeholder="e.g., reviews" />
+      </div>
+      <div class="inline-alert error" id="addTableError" hidden></div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="cancelAddTableBtn">Cancel</button>
+        <button class="btn btn-primary" id="confirmAddTableBtn">Create Table</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== TOAST NOTIFICATION ======================== -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='js/highlighter.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
